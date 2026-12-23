@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<title>YOVII ONE — Personal AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#080b16;--card:#111628;--card2:#171d33;--line:#ffffff14;--txt:#eef1fb;--muted:#8d95b3;--a:#5eead4;--b:#8b7cf6;--red:#ff7a90;--grad:linear-gradient(135deg,#5eead4,#8b7cf6)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(90% 45% at 50% 0,#1c2250 0,transparent 70%),var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Tahoma,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.app{max-width:640px;margin:auto;padding:env(safe-area-inset-top) 18px calc(108px + env(safe-area-inset-bottom))}
+header{height:72px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#081022;font-weight:900;font-size:20px}
+.brand b{display:block;letter-spacing:2px;font-size:15px;direction:ltr}.brand small{font-size:11px;color:var(--muted)}.brand small.on{color:var(--a)}
+.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.screen{display:none}.screen.active{display:block;animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hero{text-align:center;padding:8px 0 20px}
+.orb{width:148px;height:148px;margin:18px auto 30px;border-radius:50%;position:relative;border:0;display:block;background:radial-gradient(circle at 32% 28%,#fff 0,#a7fff0 8%,#46c7d8 30%,#6c5ce0 62%,#1a1650 85%);box-shadow:0 0 45px #6c7cf655;will-change:transform;animation:breathe 4.5s ease-in-out infinite}
+.orb:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--a);border-bottom-color:var(--b);animation:spin 7s linear infinite}
+body.listening .orb{animation:pulse .6s ease-in-out infinite alternate;background:radial-gradient(circle at 32% 28%,#fff 0,#ffc4ee 10%,#c65bd0 45%,#1a1650 85%)}body.thinking .orb:after{animation-duration:1s}body.speaking .orb{animation:pulse .35s ease-in-out infinite alternate}
+@keyframes breathe{50%{transform:scale(1.04)}}@keyframes pulse{to{transform:scale(1.1)}}@keyframes spin{to{transform:rotate(360deg)}}
+h2{font-size:25px;margin:0 0 6px}.hero p,.hint{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 16px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;text-align:right;font-size:13px;font-weight:600}.chip svg{display:block;color:var(--a);margin-bottom:10px}.chip:active{transform:scale(.97)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:center}
+.stats button{background:none;border:0;padding:14px 4px}.stats strong{display:block;font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.stats span{font-size:11px;color:var(--muted)}
+.title{margin:10px 2px 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:14px;outline:none;margin:6px 0 10px;resize:vertical}.field:focus{border-color:var(--b)}
+.primary{width:100%;border:0;border-radius:14px;padding:13px;background:var(--grad);color:#081022;font-weight:800;font-size:14px}.primary.danger{background:#3a1826;color:var(--red)}
+.entry{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.7}.entry:last-child{border:0}.entry div{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.entry small{display:block;color:var(--muted);font-size:11px}.entry.done div{opacity:.45;text-decoration:line-through}.entry input{width:20px;height:20px;margin-top:3px;accent-color:#5eead4}.del{border:0;background:none;color:var(--red);font-size:20px}
+.check{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;padding:12px 0}.check input{width:20px;height:20px;accent-color:#5eead4}
+#chat.active{display:flex;flex-direction:column;height:calc(100vh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:320px}
+#messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.msg{max-width:86%;padding:11px 14px;border-radius:18px;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.msg.ai{align-self:flex-start;background:var(--card2);border-top-right-radius:5px}.msg.user{align-self:flex-end;background:linear-gradient(135deg,#2c5f78,#4a409a);border-top-left-radius:5px}
+.typing{color:var(--a)}
+.composer{display:flex;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:6px}.composer textarea{flex:1;min-width:0;background:none;border:0;outline:0;resize:none;padding:10px;font-size:14px;max-height:110px}
+.composer .round{flex:none;border:0;background:var(--card2)}.composer .send{background:var(--grad);color:#081022}.composer .hot{background:#7d2b62}
+.tools{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:8px 6px 0}.tools button{border:0;background:none;color:var(--muted);font-size:12px}
+nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:600px;margin:auto;display:flex;background:#10152af2;border:1px solid var(--line);border-radius:26px;padding:8px;z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px}nav button.active{color:var(--a)}
+nav .mid span{width:52px;height:52px;margin-top:-30px;border-radius:50%;background:var(--grad);color:#081022;display:grid;place-items:center;box-shadow:0 6px 24px #6c7cf680}
+.foot{text-align:center;color:var(--muted);font-size:11px;margin-top:20px;direction:ltr}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-150%);visibility:hidden;background:var(--card2);border:1px solid var(--line);padding:11px 18px;border-radius:14px;font-size:13px;transition:.3s;z-index:9;width:max-content;max-width:90%}#toast.show{transform:translate(-50%,0);visibility:visible}
+.paused *,.paused *:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">Y</div><div><b>YOVII ONE</b><small id="status">وضع محلي</small></div></div><button class="round" onclick="go('settings')" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></header>
+
+<section id="home" class="screen active">
+<div class="hero"><button class="orb" onclick="go('chat');toggleMic()" aria-label="اتكلم مع YOVII"></button><h2 id="greeting"></h2><p id="orbState"></p></div>
+<div class="chips">
+<button class="chip" onclick="openChat('ساعدني أخطط ليومي')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></svg>خطط يومي</button>
+<button class="chip" onclick="openChat('اديني 3 أفكار مفيدة أعملها النهارده')"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/><circle cx="12" cy="12" r="2.5"/></svg>اقترح عليا أفكار</button>
+</div>
+<div class="stats"><button onclick="go('tasks')"><strong id="statTasks">0</strong><span>مهام مفتوحة</span></button><button onclick="go('notes')"><strong id="statNotes">0</strong><span>ملاحظات</span></button><button onclick="go('memory')"><strong id="statMem">0</strong><span>ذكريات</span></button></div>
+<div class="foot">CREATED BY MOSTAFA ESSAM</div>
+</section>
+
+<section id="chat" class="screen">
+<div id="messages" aria-live="polite"></div>
+<div class="composer"><button class="round" id="micBtn" onclick="toggleMic()" aria-label="ميكروفون"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="message" rows="1" placeholder="اكتب لـ YOVII..."></textarea><button class="round send" onclick="send()" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+<div class="tools"><label><input id="speakToggle" type="checkbox"> قراءة الرد بصوت</label><button onclick="stopSpeaking()">إيقاف الصوت</button><button onclick="clearChat()">مسح المحادثة</button></div>
+</section>
+
+<section id="tasks" class="screen"><div class="title"><h2>مهامك</h2><p class="hint">محفوظة على جهازك</p></div><div class="card"><input id="taskInput" class="field" placeholder="إيه اللي محتاج تعمله؟"><button class="primary" onclick="addTask()">إضافة المهمة</button></div><div class="card" id="taskList"></div></section>
+<section id="memory" class="screen"><div class="title"><h2>ذاكرة YOVII</h2><p class="hint">اللي تختار إنه يفتكره عنك</p></div><div class="card"><textarea id="memoryInput" class="field" rows="2" placeholder="مثلاً: أنا بحب التصميم"></textarea><button class="primary" onclick="addMemory()">احفظ</button></div><div class="card" id="memoryList"></div></section>
+<section id="notes" class="screen"><div class="title"><h2>أفكارك</h2><p class="hint">كل فكرة مهمة ليها مكان</p></div><div class="card"><textarea id="noteInput" class="field" rows="3" placeholder="اكتب فكرتك..."></textarea><button class="primary" onclick="addNote()">حفظ الملاحظة</button></div><div class="card" id="noteList"></div></section>
+<section id="settings" class="screen"><div class="title"><h2>الإعدادات</h2><p class="hint">خصص YOVII على مزاجك</p></div><div class="card"><label class="hint">اسمك</label><input id="ownerName" class="field"><label class="check">قراءة الردود بصوت<input id="defaultSpeak" type="checkbox"></label></div><div class="card"><label class="hint">رابط السيرفر</label><input id="serverUrl" class="field" dir="ltr" inputmode="url" placeholder="https://yovii.name.workers.dev"><label class="hint">كلمة سر السيرفر</label><input id="serverPass" class="field" dir="ltr" type="password" autocomplete="off"><label class="check">ابعت ذاكرتي ومهامي للذكاء الاصطناعي<input id="shareData" type="checkbox"></label><p class="hint">مفتاح الـ API بيتحط في السيرفر بس، مش هنا.</p><p id="connState" class="hint" role="status"></p><button class="primary" onclick="saveServer()">تجربة الاتصال</button></div><p class="hint" style="margin:18px 0 8px">البيانات محفوظة على الجهاز ده. ولما السيرفر يتربط، رسايلك بتروح لخدمة الذكاء الاصطناعي.</p><button class="primary danger" onclick="clearAll()">مسح كل البيانات</button><div class="foot">YOVII ONE V1.3 · MOSTAFA ESSAM</div></section>
+</div>
+<nav>
+<button class="active" data-id="home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>الرئيسية</button>
+<button data-id="tasks" onclick="go('tasks')"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>المهام</button>
+<button class="mid" data-id="chat" onclick="go('chat')"><span><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1.500-4A8 8 0 1 1 21 12z"/></svg></span>المحادثة</button>
+<button data-id="memory" onclick="go('memory')"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/><circle cx="12" cy="12" r="2.5"/></svg>الذاكرة</button>
+<button data-id="notes" onclick="go('notes')"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5"/></svg>ملاحظات</button>
+</nav>
+<div id="toast" role="status"></div>
+<script>const $=id=>document.getElementById(id);
+const get=(k,d='')=>{try{return localStorage.getItem('yo_'+k)??d}catch{return d}};
+const set=(k,v)=>{try{localStorage.setItem('yo_'+k,v)}catch{toast('التخزين مش متاح، البيانات مش هتتحفظ')}};
+const load=k=>{try{const v=JSON.parse(get(k,'[]'));return Array.isArray(v)?v:[]}catch{return[]}};
+let tasks=load('tasks'),notes=load('notes'),memories=load('memories'),chatLog=load('history');
+let recognition=null,listening=false,busy=false,session=0,toastTimer;
+const now=()=>new Date().toLocaleString('ar-EG');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3000)}
+function save(){set('tasks',JSON.stringify(tasks));set('notes',JSON.stringify(notes));set('memories',JSON.stringify(memories));render()}
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+  window.scrollTo(0,0);if(id!=='home')document.body.classList.remove('listening','speaking');
+  if(id==='chat')$('messages').scrollTop=$('messages').scrollHeight;
+}
+function list(items,type,empty){
+  if(!items.length)return '<p class="hint">'+empty+'</p>';
+  return items.map((x,i)=>`<div class="entry ${x.done?'done':''}">${type==='tasks'?`<input type="checkbox" ${x.done?'checked':''} onchange="toggleTask(${i})" aria-label="خلصت">`:''}<div>${esc(x.text)}${x.date?`<small>${esc(x.date)}</small>`:''}</div><button class="del" onclick="removeItem('${type}',${i})" aria-label="حذف">×</button></div>`).join('');
+}
+function render(){
+  $('statTasks').textContent=tasks.filter(x=>!x.done).length;$('statNotes').textContent=notes.length;$('statMem').textContent=memories.length;
+  $('taskList').innerHTML=list(tasks,'tasks','لسه مفيش مهام. ضيف أول واحدة.');
+  $('noteList').innerHTML=list(notes,'notes','لسه مفيش ملاحظات.');
+  $('memoryList').innerHTML=list(memories,'memories','لسه مفيش معلومات محفوظة.');
+}
+function take(id){const v=$(id).value.trim();$(id).value='';return v}
+function addTask(){const v=take('taskInput');if(v){tasks.unshift({text:v,done:false});save()}}
+function addNote(){const v=take('noteInput');if(v){notes.unshift({text:v,date:now()});save()}}
+function addMemory(){const v=take('memoryInput');if(v){memories.unshift({text:v,date:now()});save()}}
+function toggleTask(i){tasks[i].done=!tasks[i].done;save()}
+function removeItem(type,i){({tasks,notes,memories})[type].splice(i,1);save()}
+
+const configured=()=>get('url')&&get('pass');
+function refresh(){
+  const n=get('owner');$('greeting').textContent=n?'أهلاً يا '+n:'أهلاً، أنا YOVII';
+  const ok=configured()&&get('ok')==='1';
+  $('status').textContent=ok?'● متصل بسيرفرك':configured()?'السيرفر لسه مش متأكد':'وضع محلي';$('status').classList.toggle('on',!!ok);
+}
+// every field saves itself; the server is tested as soon as URL and password are filled
+let testId=0;
+function savePrefs(){
+  set('owner',$('ownerName').value.trim());
+  set('share',$('shareData').checked?'1':'0');set('speak',$('defaultSpeak').checked?'1':'0');
+  $('speakToggle').checked=$('defaultSpeak').checked;refresh();
+}
+function saveServer(){
+  let url=$('serverUrl').value.trim().replace(/\/+$/,'');
+  if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+  if(/^http:/i.test(url)){conn('الرابط لازم يبدأ بـ https://');url=''}else $('serverUrl').value=url;
+  set('url',url);set('pass',$('serverPass').value);set('ok','0');refresh();
+  if(configured())testServer();else{testId++;if(url)conn('اكتب كلمة السر')}
+}
+const conn=t=>$('connState').textContent=t;
+async function testServer(){
+  const id=++testId,url=get('url'),pass=get('pass');conn('بجرب الاتصال...');
+  try{
+    const data=await post({ping:true},15000);
+    if(id!==testId||url!==get('url')||pass!==get('pass'))return;
+    if(!data.ok)throw new Error('حدّث كود worker.js على السيرفر');
+    set('ok','1');conn('✓ تمام، السيرفر اتفعل');toast('السيرفر اتفعل');
+  }catch(e){
+    if(id!==testId)return;
+    set('ok','0');conn('✗ '+(e.message==='مفيش رسالة'?'حدّث كود worker.js على السيرفر':e.message));
+  }
+  refresh();
+}
+function clearChat(){if(!confirm('تمسح المحادثة؟'))return;session++;chatLog=[];set('history','[]');stopSpeaking();renderChat()}
+function clearAll(){
+  if(!confirm('هيتم مسح المهام والملاحظات والذاكرة والمحادثات وإعدادات السيرفر. متأكد؟'))return;
+  try{['tasks','notes','memories','history','owner','speak','url','pass','share','ok'].forEach(k=>localStorage.removeItem('yo_'+k))}catch{}
+  session++;testId++;conn('');tasks=[];notes=[];memories=[];chatLog=[];stopSpeaking();fillSettings();render();renderChat();refresh();toast('اتمسح كل حاجة');
+}
+
+function setState(s){
+  document.body.classList.remove('listening','thinking','speaking');if(s)document.body.classList.add(s);
+  $('orbState').textContent={listening:'أسمعك...',thinking:'بفكر...',speaking:'بتكلم...'}[s]||'دوس على الدايرة واتكلم';
+}
+function bubble(text,who){
+  const el=document.createElement('div');el.className='msg '+who;el.textContent=text;
+  $('messages').appendChild(el);$('messages').scrollTop=$('messages').scrollHeight;return el;
+}
+function addMessage(text,who){chatLog.push({text,who});chatLog=chatLog.slice(-80);set('history',JSON.stringify(chatLog));bubble(text,who)}
+function renderChat(){
+  $('messages').innerHTML='';
+  if(!chatLog.length)bubble('أهلاً بيك. اكتب أو اتكلم معايا.\nقول «احفظ إني ...» وأنا هفتكرها، أو «ضيف مهمة ...».','ai');
+  const box=document.createDocumentFragment();
+  chatLog.forEach(m=>{const el=document.createElement('div');el.className='msg '+m.who;el.textContent=m.text;box.appendChild(el)});
+  $('messages').appendChild(box);$('messages').scrollTop=$('messages').scrollHeight;
+}
+// commands that run on the device, without the server
+function command(t){
+  let m=t.match(/^(?:افتكر|احفظ|خليك فاكر|سجل عندك)\s+(?:(?:إن|ان|أن)(?=\s)\s*)?(.+)$/s);
+  if(m){memories.unshift({text:m[1],date:now()});save();return 'تمام، حفظتها: «'+m[1]+'»'}
+  m=t.match(/^(?:ضيف|أضف|اضف)\s+مهمة\s+(.+)$/s);
+  if(m){tasks.unshift({text:m[1],done:false});save();return 'ضفت المهمة: «'+m[1]+'»'}
+  return null;
+}
+function localAnswer(t){
+  if(/تعرف عني|فاكر عني|مين انا|مين أنا/.test(t))return memories.length?'اللي أعرفه عنك:\n'+memories.slice(0,10).map(x=>'• '+x.text).join('\n'):'لسه ماعرفش حاجة عنك. قول «احفظ إني ...».';
+  if(/مهام|مهمة/.test(t))return 'عندك '+tasks.filter(x=>!x.done).length+' مهمة مفتوحة.';
+  if(/يومي|خطط|نظم/.test(t))return '1. اختار أهم 3 حاجات.\n2. ابدأ بالأصعب.\n3. اشتغل على فترات وبينها راحة.\n4. راجع آخر اليوم.';
+  return 'أنا دلوقتي في الوضع المحلي. اربط السيرفر من الإعدادات علشان أقدر أجاوب على أي سؤال.';
+}
+function context(){
+  if(get('share','1')!=='1')return '';
+  const open=tasks.filter(x=>!x.done).slice(0,20).map(x=>'- '+x.text).join('\n');
+  return [get('owner')&&'الاسم: '+get('owner'),memories.length&&'معلومات:\n'+memories.slice(0,20).map(x=>'- '+x.text).join('\n'),open&&'مهام مفتوحة:\n'+open].filter(Boolean).join('\n');
+}
+async function post(body,ms){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
+  try{
+    const res=await fetch(get('url'),{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+encodeURIComponent(get('pass'))},body:JSON.stringify(body)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||'السيرفر رد بخطأ ('+res.status+')');
+    return data;
+  }catch(e){
+    if(e.name==='AbortError')throw new Error('السيرفر اتأخر، جرب تاني');
+    if(e instanceof TypeError)throw new Error('مش قادر أوصل للسيرفر. راجع الرابط والإنترنت');
+    throw e;
+  }finally{clearTimeout(timer)}
+}
+async function askServer(){
+  const data=await post({messages:chatLog.slice(-16),context:context()},45000);
+  if(!data.reply)throw new Error('السيرفر ماردش');
+  if(get('ok')!=='1'){set('ok','1');refresh()}
+  return data.reply;
+}
+async function send(){
+  if(busy)return;const v=take('message');if(!v)return;
+  busy=true;const mine=session;stopSpeaking();addMessage(v,'user');setState('thinking');
+  const typing=bubble('...','ai typing');
+  let reply,failed=false;
+  try{reply=command(v)??(configured()?await askServer():localAnswer(v))}
+  catch(e){failed=true;reply=e.message}
+  typing.remove();busy=false;setState('');
+  if(mine!==session)return;
+  if(failed)return void bubble('⚠️ '+reply,'ai');
+  addMessage(reply,'ai');if($('speakToggle').checked)speak(reply);
+}
+function openChat(t){go('chat');if(!busy){$('message').value=t;send()}}
+$('message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+
+function toggleMic(){
+  if(listening){recognition?.stop();return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return toast('الميكروفون مش مدعوم هنا، استخدم ميكروفون الكيبورد');
+  stopSpeaking();let failed=false;
+  const end=()=>{listening=false;$('micBtn').classList.remove('hot');setState('')};
+  try{
+    recognition=new SR();recognition.lang='ar-EG';recognition.interimResults=true;
+    recognition.onstart=()=>{listening=true;$('micBtn').classList.add('hot');setState('listening')};
+    recognition.onresult=e=>{$('message').value=Array.from(e.results,r=>r[0].transcript).join('')};
+    recognition.onerror=e=>{failed=true;end();if(e.error!=='no-speech')toast('تعذر استخدام الميكروفون: '+e.error)};
+    recognition.onend=()=>{end();if(!failed&&$('message').value.trim())send()};
+    recognition.start();
+  }catch{end();toast('تأكد من إذن الميكروفون')}
+}
+function speak(t){
+  if(!('speechSynthesis'in window))return;
+  const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,''));u.lang='ar-EG';
+  u.onstart=()=>setState('speaking');u.onend=u.onerror=()=>setState('');speechSynthesis.speak(u);
+}
+function stopSpeaking(){if('speechSynthesis'in window)speechSynthesis.cancel();setState('')}
+function fillSettings(){
+  $('ownerName').value=get('owner');$('serverUrl').value=get('url');$('serverPass').value=get('pass');
+  $('shareData').checked=get('share','1')==='1';$('defaultSpeak').checked=$('speakToggle').checked=get('speak','1')==='1';
+}
+['serverUrl','serverPass'].forEach(id=>$(id).addEventListener('change',saveServer));
+['ownerName','shareData','defaultSpeak'].forEach(id=>$(id).addEventListener('change',savePrefs));
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
+fillSettings();refresh();render();renderChat();setState('');
+if(configured())testServer();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
